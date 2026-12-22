@@ -1,138 +1,1232 @@
-<!doctype html>
-<html lang="uk">
+<!DOCTYPE html>
+<html lang="uk" class="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Леонтій Бондарчук — Web Developer, Vibe Coder та Video Editor.">
-  <meta name="theme-color" content="#080a12">
-  <title>Леонтій Бондарчук — Portfolio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Біологія і екологія · 11 клас | Інтерактивна презентація</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk + Inter (із системними fallback) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome для іконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        bio: {
+                            950: '#041210',
+                            900: '#061c18',
+                            850: '#092621',
+                            800: '#0d332c',
+                            700: '#13473e',
+                        },
+                        neon: {
+                            teal: '#2dd4bf',
+                            mint: '#34d399',
+                            lime: '#a3e635',
+                            cyan: '#22d3ee',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базові стилі */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #041210;
+            color: #ecfdf5;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Анімований Canvas з молекулярними зв'язками */
+        #bioCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.55;
+        }
+
+        /* Атмосферні радіальні світіння */
+        .ambient-glow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(45, 212, 191, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(163, 230, 53, 0.10) 0%, transparent 42%),
+                radial-gradient(circle at 50% 50%, rgba(6, 28, 24, 0.85) 0%, #041210 100%);
+        }
+
+        /* Скляні картки (Glassmorphism) */
+        .glass {
+            background: linear-gradient(145deg, rgba(9, 38, 33, 0.78) 0%, rgba(6, 28, 24, 0.90) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(45, 212, 191, 0.22);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.75),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .glass-soft {
+            background: rgba(9, 38, 33, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(52, 211, 153, 0.18);
+        }
+
+        /* Градієнтний біолюмінесцентний текст */
+        .bio-gradient-text {
+            background: linear-gradient(135deg, #2dd4bf 0%, #34d399 45%, #a3e635 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Кнопка з біолюмінесцентним світінням */
+        .btn-bio {
+            background: linear-gradient(135deg, #2dd4bf 0%, #10b981 60%, #84cc16 100%);
+            color: #041210;
+            box-shadow: 0 0 28px rgba(45, 212, 191, 0.35);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-bio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 38px rgba(52, 211, 153, 0.55);
+            filter: brightness(1.06);
+        }
+
+        /* Анімація появи слайду */
+        .slide-view {
+            animation: slideFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Бокове меню (Drawer) */
+        .toc-drawer {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .toc-drawer.open {
+            transform: translateX(0);
+        }
+
+        /* Акордеон відповіді для самоперевірки */
+        .answer-box {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, opacity 0.35s ease, margin-top 0.35s ease;
+            opacity: 0;
+        }
+        .answer-box.revealed {
+            max-height: 220px;
+            opacity: 1;
+            margin-top: 0.75rem;
+        }
+
+        /* Стильний скролбар */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(45, 212, 191, 0.28);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(45, 212, 191, 0.5);
+        }
+
+        /* Анімація плавання ілюстрації */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-slow {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+    </style>
 </head>
-<body>
-  <div class="grid-overlay" aria-hidden="true"></div>
-  <header class="topbar">
-    <a class="brand" href="#home">LB<span>_</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#about" data-uk="Про мене" data-en="About">Про мене</a>
-      <a href="#work" data-uk="Проєкти" data-en="Projects">Проєкти</a>
-      <a href="#skills" data-uk="Навички" data-en="Skills">Навички</a>
-      <a href="#contact" data-uk="Контакти" data-en="Contact">Контакти</a>
-    </nav>
-    <div class="header-actions">
-      <button class="lang-switch" id="langSwitch" type="button" aria-label="Switch language">EN</button>
-      <a class="nav-cta" href="#contact" data-uk="Зв’язатися ↗" data-en="Contact ↗">Зв’язатися ↗</a>
+<body class="bg-bio-950 text-emerald-50 select-none">
+
+    <!-- Фонове світіння та молекулярний Canvas -->
+    <div class="ambient-glow"></div>
+    <canvas id="bioCanvas"></canvas>
+
+    <!-- Верхня фіксована панель -->
+    <header class="fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between pointer-events-none">
+        <!-- Ліва частина: Логотип та лічильник -->
+        <div class="pointer-events-auto flex items-center gap-3">
+            <button onclick="goToView('cover')" title="На головну"
+                class="flex items-center gap-2.5 glass-soft rounded-full px-3.5 py-2 hover:border-neon-teal/50 transition cursor-pointer">
+                <i class="fa-solid fa-dna text-neon-teal text-sm"></i>
+                <span class="font-display font-bold text-xs sm:text-sm tracking-wide text-white hidden sm:inline">Біологія · 11 клас</span>
+            </button>
+            <div id="headerCounter" class="glass-soft rounded-full px-3.5 py-2 text-xs font-semibold tracking-wider text-neon-mint">
+                Головна
+            </div>
+        </div>
+
+        <!-- Права частина: Квіз, Fullscreen, Зміст -->
+        <div class="pointer-events-auto flex items-center gap-2">
+            <button onclick="startQuiz()" title="Перевірка знань (Квіз)"
+                class="flex items-center gap-2 glass-soft hover:bg-neon-lime/15 hover:border-neon-lime/50 text-neon-lime rounded-full px-3.5 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-circle-question"></i>
+                <span class="hidden md:inline">Квіз (10 питань)</span>
+            </button>
+
+            <button id="fullscreenBtn" title="На весь екран (F)"
+                class="flex items-center gap-2 glass-soft hover:border-neon-teal/50 text-emerald-100 hover:text-neon-teal rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium transition cursor-pointer">
+                <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+                <span class="hidden lg:inline">На весь екран</span>
+            </button>
+
+            <button id="tocToggleBtn" title="Відкрити зміст (20 тем)"
+                class="flex items-center gap-2 bg-neon-teal/15 hover:bg-neon-teal/25 border border-neon-teal/40 text-neon-teal rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer shadow-lg">
+                <i class="fa-solid fa-bars-staggered"></i>
+                <span>Зміст</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Бокове меню змісту (Drawer) -->
+    <div id="tocOverlay" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="tocDrawer" class="toc-drawer fixed top-0 right-0 bottom-0 w-full max-w-sm bg-bio-900/95 backdrop-blur-2xl border-l border-neon-teal/25 z-50 flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-white/10">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="font-display text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-sitemap text-neon-teal"></i>
+                        <span>Навігація курсу</span>
+                    </h2>
+                    <p class="text-xs text-emerald-300/70">4 модулі · 20 тем · Квіз</p>
+                </div>
+                <button id="tocCloseBtn" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-emerald-100 transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Пошук за темою -->
+            <div class="relative mb-3">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-400/60 text-xs"></i>
+                <input id="tocSearch" type="text" placeholder="Пошук теми (напр. CRISPR, імунітет)..."
+                    class="w-full bg-bio-950/70 border border-neon-teal/25 focus:border-neon-teal rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-emerald-300/40 outline-none transition">
+            </div>
+
+            <!-- Фільтр за модулями -->
+            <div id="moduleFilters" class="flex flex-wrap gap-1.5">
+                <button data-mod="all" class="mod-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-neon-teal text-bio-950 transition cursor-pointer">Всі (20)</button>
+                <button data-mod="1" class="mod-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-emerald-200 hover:bg-white/10 transition cursor-pointer">М1</button>
+                <button data-mod="2" class="mod-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-emerald-200 hover:bg-white/10 transition cursor-pointer">М2</button>
+                <button data-mod="3" class="mod-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-emerald-200 hover:bg-white/10 transition cursor-pointer">М3</button>
+                <button data-mod="4" class="mod-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-emerald-200 hover:bg-white/10 transition cursor-pointer">М4</button>
+            </div>
+        </div>
+
+        <nav id="tocList" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1.5">
+            <!-- Генерується через JS -->
+        </nav>
+
+        <div class="p-4 border-t border-white/10 bg-bio-950/40 flex items-center justify-between text-[11px] text-emerald-300/60">
+            <span>Клавіші: ← → • Space • F</span>
+            <button onclick="startQuiz(); closeTOC();" class="text-neon-lime hover:underline font-semibold cursor-pointer">Запустити квіз →</button>
+        </div>
+    </aside>
+
+    <!-- Головна робоча область -->
+    <main id="mainViewport" class="relative z-10 w-full h-full overflow-y-auto custom-scroll pt-20 pb-24 px-4 sm:px-6 lg:px-10 flex items-start lg:items-center justify-center">
+        <div id="contentStage" class="w-full max-w-6xl mx-auto">
+            <!-- Динамічний контент: Титульний слайд / Тема 1..20 / Квіз -->
+        </div>
+    </main>
+
+    <!-- Нижня панель керування -->
+    <footer class="fixed bottom-0 left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 py-3.5 bg-gradient-to-t from-bio-950 via-bio-950/90 to-transparent pointer-events-none">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <!-- Кнопка Попередня -->
+            <button id="prevBtn" onclick="prevTopic()"
+                class="pointer-events-auto flex items-center gap-2 glass-soft hover:border-neon-teal/60 text-emerald-100 hover:text-neon-teal rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-medium transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span class="hidden sm:inline">Попередня</span>
+            </button>
+
+            <!-- Підпис автора (десктоп) -->
+            <div class="hidden md:flex flex-col items-center text-center pointer-events-auto">
+                <p class="text-[11px] text-emerald-200/75 tracking-wide">
+                    Підготував <strong class="text-white">Бондарчук Леонтій Володимирович</strong> · учень 11-Б класу Дубенського ліцею №7
+                </p>
+            </div>
+
+            <!-- Кнопка Наступна -->
+            <button id="nextBtn" onclick="nextTopic()"
+                class="pointer-events-auto flex items-center gap-2 btn-bio rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+                <span class="hidden sm:inline">Наступна</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Нижній прогрес-бар -->
+    <div class="fixed bottom-0 left-0 right-0 h-1 bg-white/5 z-50">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-neon-teal via-neon-mint to-neon-lime transition-all duration-500 ease-out" style="width: 0%;"></div>
     </div>
-  </header>
 
-  <main>
-    <section class="hero" id="home">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot"></span><span data-uk="WEB DEV · VIBE CODING · VIDEO EDITING" data-en="WEB DEV · VIBE CODING · VIDEO EDITING">WEB DEV · VIBE CODING · VIDEO EDITING</span></p>
-        <h1><span class="muted" data-uk="Привіт, я" data-en="Hey, I'm">Привіт, я</span><br>Леонтій<br><span class="neon">Бондарчук<span class="cursor">_</span></span></h1>
-        <p class="intro" data-uk="Створюю цифрові продукти, експериментую з кодом та перетворюю ідеї на реальні проєкти. Мій фокус — vibe coding, веброзробка й відеомонтаж." data-en="I build digital products, experiment with code, and turn ideas into real projects. My focus is vibe coding, web development, and video editing.">Створюю цифрові продукти, експериментую з кодом та перетворюю ідеї на реальні проєкти. Мій фокус — vibe coding, веброзробка й відеомонтаж.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#work"><span data-uk="Дивитися проєкти" data-en="Explore projects">Дивитися проєкти</span> <b>↘</b></a>
-          <a class="button secondary" href="https://github.com/z3roch" target="_blank" rel="noreferrer">GitHub <b>↗</b></a>
-        </div>
-        <div class="hero-tags"><span>BASED IN DUBNO, UA</span><span>17 Y.O.</span><span>ALWAYS BUILDING</span></div>
-      </div>
-      <div class="hero-visual">
-        <div class="visual-frame">
-          <img src="assets/workspace-code.jpg" alt="Ноутбук із середовищем розробки">
-          <div class="frame-scan"></div>
-          <div class="frame-label">CREATIVE MODE / 001</div>
-          <div class="frame-cross">+</div>
-        </div>
-        <div class="floating-card"><span class="pulse"></span><div><small>MAIN GOAL</small><strong>$2,000,000</strong><small data-uk="Мислити масштабно. Будувати щодня." data-en="Think big. Build every day.">Мислити масштабно. Будувати щодня.</small></div></div>
-        <div class="vertical-code">01001000 01000001 01000011 01001011</div>
-      </div>
-      <div class="hero-bottom"><span>PORTFOLIO / 2026</span><span>SCROLL TO EXPLORE ↓</span></div>
-    </section>
+    <script>
+        /* =====================================================================
+           БАЗА ДАНИХ: 4 МОДУЛІ ТА 20 ПОВНОЦІННИХ ТЕМ З БІОЛОГІЇ (11 КЛАС)
+           ===================================================================== */
+        const modules = {
+            1: { title: "Модуль I. Адаптації та основи ЗСЖ", short: "Адаптації та ЗСЖ", color: "teal", icon: "fa-leaf" },
+            2: { title: "Модуль II. Захисні системи та хвороби", short: "Імунітет і здоров’я", color: "cyan", icon: "fa-shield-virus" },
+            3: { title: "Модуль III. Екологія та біосфера", short: "Екологія і біосфера", color: "mint", icon: "fa-earth-europe" },
+            4: { title: "Модуль IV. Стійкий розвиток та біотехнології", short: "Сталий розвиток", color: "lime", icon: "fa-microscope" }
+        };
 
-    <section class="section about" id="about">
-      <div class="section-label"><span>01</span> / <span data-uk="ПРО МЕНЕ" data-en="ABOUT">ПРО МЕНЕ</span></div>
-      <div class="section-content">
-        <p class="eyebrow">// WHO IS LEONTIY?</p>
-        <h2 data-uk="Не просто пишу код. <em>Створюю можливості.</em>" data-en="I don't just write code. <em>I create possibilities.</em>">Не просто пишу код. <em>Створюю можливості.</em></h2>
-        <p class="body-copy" data-uk="Мене звати Леонтій Бондарчук. Я з Дубна, Україна. Найбільше захоплююся vibe coding — швидким створенням цифрових продуктів за допомогою коду та сучасних інструментів. Також займаюся веброзробкою й відеомонтажем. Моя амбітна ціль — побудувати проєкти, які приведуть мене до капіталу в 2 мільйони доларів. Для мене це мотивація постійно вчитися, тестувати ідеї та створювати." data-en="I'm Leontiy Bondarchuk from Dubno, Ukraine. I'm especially interested in vibe coding — building digital products quickly with code and modern tools. I also work in web development and video editing. My ambitious goal is to build projects that take me to $2 million. It motivates me to keep learning, testing ideas, and creating.">Мене звати Леонтій Бондарчук. Я з Дубна, Україна. Найбільше захоплююся vibe coding — швидким створенням цифрових продуктів за допомогою коду та сучасних інструментів. Також займаюся веброзробкою й відеомонтажем. Моя амбітна ціль — побудувати проєкти, які приведуть мене до капіталу в 2 мільйони доларів. Для мене це мотивація постійно вчитися, тестувати ідеї та створювати.</p>
-        <div class="stats"><div><strong>03</strong><span data-uk="НАПРЯМИ" data-en="FOCUS AREAS">НАПРЯМИ</span></div><div><strong>∞</strong><span data-uk="ІДЕЙ" data-en="IDEAS">ІДЕЙ</span></div><div><strong>24/7</strong><span data-uk="РЕЖИМ СТВОРЕННЯ" data-en="BUILD MODE">РЕЖИМ СТВОРЕННЯ</span></div></div>
-      </div>
-    </section>
+        const topics = [
+            // ---------- МОДУЛЬ I ----------
+            {
+                id: 1, mod: 1,
+                title: "Поняття про адаптацію. Принцип єдності організмів і середовища",
+                subtitle: "Як живі системи виживають у мінливому світі",
+                icon: "fa-arrows-rotate",
+                image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80",
+                summary: "Адаптація — це процес формування пристосувань організму до умов довкілля, що підвищує шанси на виживання та успішне розмноження.",
+                points: [
+                    { label: "Преадаптації", text: "Наявність ознак, які ще до зміни умов середовища виявляються корисними в новому середовищі." },
+                    { label: "Види адаптацій", text: "Морфологічні (будова тіла), фізіологічні (процеси обміну), етологічні (поведінка)." },
+                    { label: "Принцип єдності", text: "Організм і середовище утворюють нерозривну систему: зміна середовища неминуче спричиняє перебудову організму." }
+                ],
+                factLabel: "Цікавий факт",
+                fact: "Адаптація завжди відносна: біле хутро ідеально маскує песця взимку в тундрі, але робить його легкою мішенню на темному ґрунті під час потепління.",
+                question: "Чому жодна адаптація не може вважатися абсолютною?",
+                answer: "Тому що умови середовища постійно змінюються, і корисна сьогодні ознака може стати шкідливою за нових умов."
+            },
+            {
+                id: 2, mod: 1,
+                title: "Формування адаптацій на молекулярному та клітинному рівнях",
+                subtitle: "Мікроскопічні механізми стійкості",
+                icon: "fa-atom",
+                image: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=900&q=80",
+                summary: "Найшвидші та найглибші пристосування відбуваються всередині клітин завдяки білкам, ферментам та мембранам.",
+                points: [
+                    { label: "Білки теплового шоку (HSP)", text: "Молекули-«шаперони», які захищають інші білки від денатурації під час спеки або стресу." },
+                    { label: "Клітинні мембрани", text: "У холодних умовах клітини збільшують частку ненасичених жирних кислот у мембранах, щоб ті не «замерзали»." },
+                    { label: "Метаболічна пластичність", text: "Зміна активності ферментів дозволяє швидко перемикати обмін речовин (наприклад, на анаеробне дихання при нестачі кисню)." }
+                ],
+                factLabel: "Ключова схема",
+                fact: "Стресор → активація генів → синтез захисних білків (HSP / ферментів) → збереження гомеостазу клітини.",
+                question: "Яку роль відіграють білки-шаперони (HSP) під час підвищення температури?",
+                answer: "Вони підтримують правильну просторову структуру інших білків і запобігають їхньому злипанню та руйнуванню."
+            },
+            {
+                id: 3, mod: 1,
+                title: "Адаптація до різних чинників середовища",
+                subtitle: "Світло, температура, тиск і вологість",
+                icon: "fa-temperature-half",
+                image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+                summary: "Кожен абіотичний чинник диктує організмам свої правила гри — від пустельної спеки до океанських глибин.",
+                points: [
+                    { label: "Температура", text: "Правило Бергмана: теплокровні тварини холодніших широт зазвичай більші за розмірами, щоб менше втрачати тепло." },
+                    { label: "Світло (фотоперіодизм)", text: "Реакція організмів на довжину світлового дня (листопад, перельоти птахів, цвітіння рослин)." },
+                    { label: "Тиск і вологість", text: "Глибоководні риби не мають плавального міхура, а кактуси перетворили листя на колючки для збереження води." }
+                ],
+                factLabel: "Правило Аллена",
+                fact: "У ссавців, що живуть у холодному кліматі, вуха, хвіст і кінцівки коротші (зменшується площа тепловіддачі), ніж у родичів із теплих країв.",
+                question: "Чому у пустельної лисиці фенека величезні вуха?",
+                answer: "Вони пронизані густою сіткою судин і працюють як радіатори, ефективно віддаючи зайве тепло у спекотному кліматі."
+            },
+            {
+                id: 4, mod: 1,
+                title: "Екологічна ніша та життєві форми організмів",
+                subtitle: "«Професія» виду в природній спільноті",
+                icon: "fa-puzzle-piece",
+                image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
+                summary: "Екологічна ніша — це місце виду в екосистемі: його живлення, простір, час активності та взаємозв'язки з іншими видами.",
+                points: [
+                    { label: "Принцип Гаузе", text: "Два види з абсолютно однаковими екологічними нішами не можуть довго співіснувати на одній території (конкурентне витіснення)." },
+                    { label: "Фундаментальна vs реалізована ніша", text: "Теоретично можливі умови існування виду зазвичай ширші за реальні через тиск конкурентів." },
+                    { label: "Життєві форми", text: "Схожий зовнішній вигляд у неспоріднених видів через подібний спосіб життя (наприклад, обтічне тіло в акули та дельфіна)." }
+                ],
+                factLabel: "Цікавий факт",
+                fact: "Зображуючи екосистему як місто: середовище існування — це «адреса» виду, а екологічна ніша — його «професія».",
+                question: "Як два схожих види птахів можуть уникати конкуренції на одному дереві?",
+                answer: "Вони розділяють екологічну нішу: один ловить комах на верхівці, інший — на нижніх гілках або в корі стовбура."
+            },
+            {
+                id: 5, mod: 1,
+                title: "Середовища існування організмів",
+                subtitle: "Чотири основні арени життя на Землі",
+                icon: "fa-layer-group",
+                image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+                summary: "Кожне із чотирьох середовищ має унікальну щільність, вміст кисню, перепади температур і освітленість.",
+                points: [
+                    { label: "Водне", text: "Висока щільність, менше кисню, плавні температурні коливання. Мешканці: планктон, нектон, бентос." },
+                    { label: "Наземно-повітряне", text: "Багато кисню та світла, але різкі перепади температур і дефіцит вологи." },
+                    { label: "Ґрунтове та організменне", text: "У ґрунті немає світла, стабільна вологість. В організменному — стабільні умови, але імунна атака хазяїна." }
+                ],
+                factLabel: "Симбіоз і паразитизм",
+                fact: "В тілі однієї людини живе більше бактеріальних клітин, ніж власних клітин організму — це приклад мікробіому (мутуалізму).",
+                question: "Яке середовище існування характеризується найрізкішими добовими перепадами температури?",
+                answer: "Наземно-повітряне середовище, оскільки повітря має низьку теплоємність порівняно з водою чи ґрунтом."
+            },
+            {
+                id: 6, mod: 1,
+                title: "Поняття про здоров’я. Стрес і адаптаційний синдром Г. Сельє",
+                subtitle: "Як нервова та ендокринна системи реагують на виклики",
+                icon: "fa-heart-pulse",
+                image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80",
+                summary: "За визначенням ВООЗ, здоров’я — це стан повного фізичного, психічного та соціального благополуччя. Стрес — неспецифічна реакція організму на будь-яку сильну вимогу.",
+                points: [
+                    { label: "1. Стадія тривоги", text: "Мобілізація резервів, викид адреналіну, прискорення пульсу та дихання («бий або біжи»)." },
+                    { label: "2. Стадія резистентності", text: "Організм адаптується до стресора, активно витрачаючи ресурси та утримуючи стабільність." },
+                    { label: "3. Стадія виснаження", text: "Якщо стрес затягується, резерви закінчуються — падає імунітет і виникають хвороби." }
+                ],
+                factLabel: "Еустрес vs Дистрес",
+                fact: "Короткий помірний стрес (еустрес) мобілізує пам'ять і продуктивність перед іспитом чи змаганнями. Небезпечний саме хронічний дистрес.",
+                question: "Який гормон відіграє головну роль у миттєвій стадії тривоги під час стресу?",
+                answer: "Адреналін (а також норадреналін), який виділяється мозковим шаром надниркових залоз."
+            },
 
-    <section class="section work" id="work">
-      <div class="section-label"><span>02</span> / <span data-uk="ПРОЄКТИ" data-en="PROJECTS">ПРОЄКТИ</span></div>
-      <div class="section-content">
-        <p class="eyebrow">// SELECTED WORK</p>
-        <div class="section-heading"><h2 data-uk="Створене мною<span class='neon'>.</span>" data-en="Things I've built<span class='neon'>.</span>">Створене мною<span class="neon">.</span></h2><p data-uk="Код, експерименти та відео" data-en="Code, experiments & video">Код, експерименти та відео</p></div>
-        <div class="project-grid">
-          <article class="project-card">
-            <a class="project-image" href="https://github.com/z3roch/Leontiy-z3roch-Bondarchuk" target="_blank" rel="noreferrer">
-              <img src="assets/workspace-code.jpg" alt="Робоче середовище розробника"><span class="project-open">↗</span><span class="project-index">PROJECT_01</span>
-            </a>
-            <div class="project-meta"><span>GITHUB / WEB</span><span>01</span></div>
-            <h3>Leontiy — Personal Project</h3>
-            <p data-uk="Мій репозиторій на GitHub. Переглянь код та реалізацію проєкту." data-en="My GitHub repository. Explore the code and project implementation.">Мій репозиторій на GitHub. Переглянь код та реалізацію проєкту.</p>
-            <a class="text-link" href="https://github.com/z3roch/Leontiy-z3roch-Bondarchuk" target="_blank" rel="noreferrer">VIEW REPOSITORY ↗</a>
-          </article>
-          <article class="project-card">
-            <a class="project-image" href="https://github.com/z3roch/Barithone-virus" target="_blank" rel="noreferrer">
-              <img src="assets/workspace-code.jpg" alt="Редактор коду"><span class="project-open">↗</span><span class="project-index">PROJECT_02</span>
-            </a>
-            <div class="project-meta"><span>GITHUB / EXPERIMENT</span><span>02</span></div>
-            <h3>Barithone Virus</h3>
-            <p data-uk="Окремий експериментальний проєкт у моєму GitHub-профілі." data-en="An experimental project hosted on my GitHub profile.">Окремий експериментальний проєкт у моєму GitHub-профілі.</p>
-            <a class="text-link" href="https://github.com/z3roch/Barithone-virus" target="_blank" rel="noreferrer">VIEW REPOSITORY ↗</a>
-          </article>
-          <article class="project-card">
-            <a class="project-image video-thumb" href="https://www.youtube.com/watch?v=htzRC70e4FY" target="_blank" rel="noreferrer">
-              <img src="assets/workspace-video-editing.jpg" alt="Робоче місце для відеомонтажу"><span class="play">▶</span><span class="project-index">VIDEO_01</span>
-            </a>
-            <div class="project-meta"><span>YOUTUBE / VIDEO</span><span>03</span></div>
-            <h3>Video Project 01</h3>
-            <p data-uk="Відеоробота з мого YouTube-портфоліо." data-en="A video piece from my YouTube portfolio.">Відеоробота з мого YouTube-портфоліо.</p>
-            <a class="text-link" href="https://www.youtube.com/watch?v=htzRC70e4FY" target="_blank" rel="noreferrer">WATCH VIDEO ↗</a>
-          </article>
-          <article class="project-card">
-            <a class="project-image video-thumb" href="https://www.youtube.com/watch?v=WzZhQcoqRok" target="_blank" rel="noreferrer">
-              <img src="assets/workspace-video-editing.jpg" alt="Монтаж відео на комп'ютері"><span class="play">▶</span><span class="project-index">VIDEO_02</span>
-            </a>
-            <div class="project-meta"><span>YOUTUBE / VIDEO</span><span>04</span></div>
-            <h3>Video Project 02</h3>
-            <p data-uk="Ще одна відеоробота з мого YouTube-портфоліо." data-en="Another video piece from my YouTube portfolio.">Ще одна відеоробота з мого YouTube-портфоліо.</p>
-            <a class="text-link" href="https://www.youtube.com/watch?v=WzZhQcoqRok" target="_blank" rel="noreferrer">WATCH VIDEO ↗</a>
-          </article>
-        </div>
-        <p class="note" data-uk="* Назви й описи проєктів можна уточнити. Посилання ведуть безпосередньо на твої репозиторії та відео." data-en="* Project titles and descriptions can be refined. Links lead directly to your repositories and videos.">* Назви й описи проєктів можна уточнити. Посилання ведуть безпосередньо на твої репозиторії та відео.</p>
-      </div>
-    </section>
+            // ---------- МОДУЛЬ II ----------
+            {
+                id: 7, mod: 2,
+                title: "Імунна система людини. Клітинний і гуморальний імунітет",
+                subtitle: "Багаторівнева система захисту організму",
+                icon: "fa-shield-halved",
+                image: "https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=900&q=80",
+                summary: "Імунітет розпізнає та знищує чужорідні агенти (антигени) — віруси, бактерії, грибки та власні змінені клітини.",
+                points: [
+                    { label: "Клітинний імунітет", text: "Забезпечується Т-лімфоцитами (Т-кілерами), макрофагами та фагоцитами, які безпосередньо знищують заражені клітини." },
+                    { label: "Гуморальний імунітет", text: "Забезпечується В-лімфоцитами, що виробляють специфічні антитіла (імуноглобуліни) у крові та лімфі." },
+                    { label: "Імунна пам’ять", text: "Клітини пам’яті запам’ятовують патоген, тому при повторній зустрічі імунна відповідь значно швидша." }
+                ],
+                factLabel: "Центральні органи",
+                fact: "Кістковий мозок і тимус (вилочкова залоза) — це «університети» для лімфоцитів, де вони вчаться відрізняти «своє» від «чужого».",
+                question: "Які клітини безпосередньо виробляють антитіла?",
+                answer: "В-лімфоцити (точніше, їхня активна форма — плазматичні клітини)."
+            },
+            {
+                id: 8, mod: 2,
+                title: "Інфекційні захворювання, шляхи зараження та вакцинація",
+                subtitle: "Як зупинити епідемії та врятувати мільйони життів",
+                icon: "fa-syringe",
+                image: "https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&w=900&q=80",
+                summary: "Інфекційні хвороби спричиняють патогенні віруси, бактерії, гриби або найпростіші. Вакцинація — найефективніший спосіб профілактики.",
+                points: [
+                    { label: "Шляхи передачі", text: "Повітряно-крапельний (грип), фекально-оральний (гепатит А), трансмісивний (через комах), контактний та статевий." },
+                    { label: "Принцип вакцини", text: "Введення ослабленого, інактивованого патогена або його фрагмента (білка/мРНК) для формування безпечної імунної пам’яті." },
+                    { label: "Колективний імунітет", text: "Коли більшість населення вакцинована, збуднику важко поширюватися — це захищає тих, кому щеплення протипоказане." }
+                ],
+                factLabel: "Цікавий факт",
+                fact: "Завдяки глобальній вакцинації людство повністю перемогло смертельну хворобу — натуральну віспу (останній природний випадок зафіксовано в 1977 році).",
+                question: "Чим вакцина відрізняється від лікувальної сироватки?",
+                answer: "Вакцина формує власний активний імунітет надовго, а сироватка містить готові антитіла і дає короткочасний пасивний захист."
+            },
+            {
+                id: 9, mod: 2,
+                title: "Неінфекційні захворювання, алергії та автоімунні розлади",
+                subtitle: "Збої в роботі регуляторних та імунних систем",
+                icon: "fa-heart-circle-exclamation",
+                image: "https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=900&q=80",
+                summary: "Неінфекційні хвороби (серцево-судинні, діабет, онкологія) не передаються від людини до людини, але є головною причиною смертності у світі.",
+                points: [
+                    { label: "Алергія", text: "Надмірна імунна реакція на безпечну речовину (алерген: пилок, пил, їжу) з викидом гістаміну." },
+                    { label: "Автоімунні хвороби", text: "Збій, коли імунна система атакує власні здорові клітини (наприклад, цукровий діабет І типу, ревматоїдний артрит)." },
+                    { label: "Профілактика", text: "Збалансоване харчування, фізична активність, відмова від шкідливих звичок, контроль тиску та регулярні чекапи." }
+                ],
+                factLabel: "Анафілаксія",
+                fact: "Найнебезпечніша форма алергічної реакції — анафілактичний шок, що вимагає негайного введення адреналіну.",
+                question: "Що є головною причиною автоімунних захворювань?",
+                answer: "Втрата імунною системою толерантності до власних тканин, через що вона сприймає їх як чужорідні."
+            },
+            {
+                id: 10, mod: 2,
+                title: "Шкідливі звички: вплив алкоголю, тютюну та наркотиків",
+                subtitle: "Біологічний механізм залежності та руйнування органів",
+                icon: "fa-ban",
+                image: "https://images.unsplash.com/photo-1511174511562-5f7f18b874f8?auto=format&fit=crop&w=900&q=80",
+                summary: "Психоактивні речовини штучно втручаються в роботу нейромедіаторів мозку (зокрема дофаміну), викликаючи швидке звикання.",
+                points: [
+                    { label: "Етанол (алкоголь)", text: "Токсичний для нейронів і печінки (розщеплюється до отруйного ацетальдегіду), руйнує координацію та пам'ять." },
+                    { label: "Нікотин і тютюновий дим", text: "Звужує судини, підвищує ризик інфарктів; смоли та чадний газ ушкоджують легені й провокують рак." },
+                    { label: "Наркотичні речовини", text: "Змінюють біохімію мозку, викликаючи толерантність (потрібна більша доза) та важкий синдром відміни." }
+                ],
+                factLabel: "Нейрохімія залежності",
+                fact: "Природні джерела дофаміну (спорт, творчість, успіх) формують здорову мотивацію, тоді як наркотики виснажують рецептори мозку.",
+                question: "Яка проміжна токсична речовина утворюється в печінці під час розщеплення етанолу?",
+                answer: "Ацетальдегід (оцтовий альдегід), який спричиняє отруєння та похмілля."
+            },
 
-    <section class="section skills" id="skills">
-      <div class="section-label"><span>03</span> / <span data-uk="НАВИЧКИ" data-en="SKILLS">НАВИЧКИ</span></div>
-      <div class="section-content">
-        <p class="eyebrow">// MY TOOLKIT</p>
-        <h2 data-uk="Мій стек<span class='neon'>.</span>" data-en="My toolkit<span class='neon'>.</span>">Мій стек<span class="neon">.</span></h2>
-        <p class="body-copy" data-uk="Інструменти, з якими працюю та створюю свої проєкти." data-en="Tools I use to build and bring my projects to life.">Інструменти, з якими працюю та створюю свої проєкти.</p>
-        <div class="skill-groups">
-          <div class="skill-group"><span class="group-name">01 / DEVELOPMENT</span><div class="skill-pills"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>C++</span><span>Vibe Coding</span></div></div>
-          <div class="skill-group"><span class="group-name">02 / CREATIVE</span><div class="skill-pills"><span>Adobe After Effects</span><span>Adobe Premiere Pro</span><span>Photoshop</span></div></div>
-        </div>
-        <p class="level-note"><span class="neon-dot"></span><span data-uk="Самооцінка рівня: PRO — за твоєю відповіддю в анкеті." data-en="Self-assessed level: PRO — based on your questionnaire response.">Самооцінка рівня: PRO — за твоєю відповіддю в анкеті.</span></p>
-      </div>
-    </section>
+            // ---------- МОДУЛЬ III ----------
+            {
+                id: 11, mod: 3,
+                title: "Екологічні чинники. Закон обмежувального чинника (Лібіха)",
+                subtitle: "Чому виживання визначає «найслабша ланка»",
+                icon: "fa-scale-balanced",
+                image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=80",
+                summary: "Екологічні чинники поділяють на абіотичні (нежива природа), біотичні (взаємодія живих організмів) та антропогенні (вплив людини).",
+                points: [
+                    { label: "Межі толерантності", text: "Діапазон значень чинника, у якому організм може існувати (мінімум, оптимум, максимум)." },
+                    { label: "Закон мінімуму Лібіха", text: "Найбільш обмежує ріст і виживання той чинник, який перебуває в мінімумі («діжка Лібіха»)." },
+                    { label: "Стено- та еврибіонти", text: "Стенобіонти витримують лише вузький діапазон умов (коали), еврибіонти — широкий (сірі щури, ворони)." }
+                ],
+                factLabel: "Ключова аналогія",
+                fact: "Уявіть дерев'яну діжку з різними за висотою дошками: вода витікатиме на рівні найкоротшої дошки — це і є лімітуючий чинник.",
+                question: "Як називають види, які здатні виживати в дуже широкому діапазоні умов середовища?",
+                answer: "Еврибіонти (на противагу вузькопристосованим стенобіонтам)."
+            },
+            {
+                id: 12, mod: 3,
+                title: "Популяція: структура, чисельність, щільність та динаміка",
+                subtitle: "Елементарна одиниця еволюції та екології",
+                icon: "fa-users-viewfinder",
+                image: "https://images.unsplash.com/photo-1474511320723-9a56873867b3?auto=format&fit=crop&w=900&q=80",
+                summary: "Популяція — це сукупність особин одного виду, які тривалий час мешкають на спільній території та вільно схрещуються.",
+                points: [
+                    { label: "Статичні показники", text: "Чисельність (кількість особин), щільність (на одиницю площі/об'єму), вікова, статева та просторова структури." },
+                    { label: "Динамічні показники", text: "Народжуваність, смертність, імміграція та еміграція." },
+                    { label: "Хвилі життя", text: "Періодичні коливання чисельності (наприклад, залежність «хижак — жертва»: рись і заєць)." }
+                ],
+                factLabel: "Типи кривих росту",
+                fact: "J-подібна крива описує експоненціальний ріст без обмежень, а S-подібна (логістична) — реальний ріст із виходом на плато (ємність середовища).",
+                question: "Що визначає, чи росте популяція, чи зменшується її чисельність?",
+                answer: "Співвідношення між народжуваністю та імміграцією з одного боку, і смертністю та еміграцією — з іншого."
+            },
+            {
+                id: 13, mod: 3,
+                title: "Екосистема: трофічні рівні, ланцюги живлення та піраміди",
+                subtitle: "Хто кого їсть і скільки енергії доходить до верхівки",
+                icon: "fa-pyramid",
+                image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
+                summary: "Екосистема складається з біотопу (неживого середовища) та біоценозу (сукупності живих організмів), об'єднаних колообігом речовин.",
+                points: [
+                    { label: "Функціональні групи", text: "Продуценти (рослини — створюють органіку), консументи (тварини — споживають), редуценти (бактерії й гриби — розкладають)." },
+                    { label: "Ланцюги живлення", text: "Пасовищні (починаються з живих рослин) та детритні (починаються з відмерлих решток)." },
+                    { label: "Екологічні піраміди", text: "Піраміди чисел, біомаси та енергії наочно демонструють зменшення показників на кожному наступному рівні." }
+                ],
+                factLabel: "Правило Ліндемана (10%)",
+                fact: "З одного трофічного рівня на наступний переходить лише близько 10% енергії. Решта 90% витрачається на рух, тепло й обмін речовин.",
+                question: "Якщо рослини накопичили 10 000 кДж енергії, скільки дістанеться хижаку другого порядку?",
+                answer: "10 000 → 1 000 (травоїдні) → 100 кДж (хижаки)."
+            },
+            {
+                id: 14, mod: 3,
+                title: "Колообіг речовин і потік енергії в екосистемах",
+                subtitle: "Біогеохімічні цикли Вуглецю, Азоту та Фосфору",
+                icon: "fa-recycle",
+                image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+                summary: "Речовини в біосфері рухаються по замкнутих колах (колообіг), а енергія проходить односпрямовано — від Сонця до тепла, що розсіюється.",
+                points: [
+                    { label: "Цикл Вуглецю", text: "Фотосинтез поглинає CO₂, а дихання організмів, гниття та спалювання палива повертають його в атмосферу." },
+                    { label: "Цикл Азоту", text: "Азотфіксувальні бактерії перетворюють атмосферний N₂ на сполуки, доступні рослинам (нітрати, амоній)." },
+                    { label: "Цикл Фосфору", text: "Не має газової фази — переміщується між гірськими породами, ґрунтом, водою та живими організмами (АТФ, ДНК)." }
+                ],
+                factLabel: "Цікавий факт",
+                fact: "Атоми вуглецю у вашій ДНК колись могли бути частиною динозавра, старовинного лісу або хмари вуглекислого газу.",
+                question: "Який із біогеохімічних циклів не містить газоподібної фази в атмосфері?",
+                answer: "Цикл Фосфору (адже він не утворює газоподібних сполук, поширених в атмосфері)."
+            },
+            {
+                id: 15, mod: 3,
+                title: "Екологічні сукцесії та стабільність екосистем",
+                subtitle: "Як природа заліковує рани та самовідновлюється",
+                icon: "fa-seedling",
+                image: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=900&q=80",
+                summary: "Екологічна сукцесія — це послідовна, закономірна зміна одних угруповань іншими на певній території впродовж часу.",
+                points: [
+                    { label: "Первинна сукцесія", text: "Починається на «голому» місці без ґрунту (застигла лава, скелі). Першопрохідці — лишайники та мохи." },
+                    { label: "Вторинна сукцесія", text: "Відбувається там, де ґрунт і насіння збереглися (згарище, занедбане поле). Йде значно швидше." },
+                    { label: "Клімаксне угруповання", text: "Зріла, максимально стійка екосистема з високим біорізноманіттям (наприклад, віковий ліс)." }
+                ],
+                factLabel: "Біорізноманіття = стійкість",
+                fact: "Що більше видів і зв’язків в екосистемі, то легше вона переживає посуху, хвороби або появу шкідників.",
+                question: "Які організми зазвичай є «піонерами» під час первинної сукцесії на скелях?",
+                answer: "Лишайники, оскільки вони здатні рости на голому камінні та поступово руйнують його, утворюючи перший шар ґрунту."
+            },
+            {
+                id: 16, mod: 3,
+                title: "Біосфера як цілісна система. Ноосфера (вчення В. Вернадського)",
+                subtitle: "Жива оболонка планети та сфера розуму",
+                icon: "fa-globe",
+                image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",
+                summary: "Український вчений Володимир Вернадський створив цілісне вчення про біосферу та показав, що жива речовина — це потужна геологічна сила.",
+                points: [
+                    { label: "Межі біосфери", text: "Включає нижню частину атмосфери (до озонового шару), всю гідросферу та верхню частину літосфери." },
+                    { label: "Функції живої речовини", text: "Газова (O₂/CO₂), концентраційна (накопичення елементів), окисно-відновна та біохімічна." },
+                    { label: "Ноосфера", text: "Вища стадія розвитку біосфери, коли розумна й відповідальна діяльність людини стає визначальним чинником її збереження." }
+                ],
+                factLabel: "Український слід",
+                fact: "Володимир Вернадський став першим президентом Української академії наук у 1918 році — його ідеї випередили світову екологію на пів століття.",
+                question: "Що означає термін «ноосфера» у вченні В. Вернадського?",
+                answer: "«Сфера розуму» — стан біосфери, де людство свідомо гармонізує свою діяльність із законами природи."
+            },
 
-    <section class="contact" id="contact">
-      <p class="eyebrow">// 04 — LET'S CONNECT</p>
-      <h2 data-uk="Маєш ідею?<br><em>Створімо її.</em>" data-en="Got an idea?<br><em>Let's build it.</em>">Маєш ідею?<br><em>Створімо її.</em></h2>
-      <p data-uk="Відкритий до цікавих проєктів, колаборацій та нових знайомств." data-en="Open to interesting projects, collaborations, and new connections.">Відкритий до цікавих проєктів, колаборацій та нових знайомств.</p>
-      <a class="email-link" href="https://t.me/abc015" target="_blank" rel="noreferrer">Telegram @abc015 <span>↗</span></a>
-      <div class="socials"><a href="https://github.com/z3roch" target="_blank" rel="noreferrer">GITHUB ↗</a><a href="https://t.me/abc015" target="_blank" rel="noreferrer">TELEGRAM ↗</a><a href="https://www.youtube.com/" target="_blank" rel="noreferrer">YOUTUBE ↗</a></div>
-    </section>
-  </main>
+            // ---------- МОДУЛЬ IV ----------
+            {
+                id: 17, mod: 4,
+                title: "Антропогенний вплив на довкілля",
+                subtitle: "Парниковий ефект, озонові діри та забруднення",
+                icon: "fa-smog",
+                image: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?auto=format&fit=crop&w=900&q=80",
+                summary: "Індустріальний розвиток людства призвів до глобальних екологічних криз, що загрожують клімату та біорізноманіттю.",
+                points: [
+                    { label: "Парниковий ефект", text: "Надмірні викиди CO₂, метану (CH₄) та N₂O затримують теплове випромінювання, викликаючи глобальне потепління." },
+                    { label: "Озонові діри", text: "Хлорфторвуглеводні (фреони) руйнували озоновий шар, що захищає планету від ультрафіолету." },
+                    { label: "Пластик і евтрофікація", text: "Мікропластик потрапляє в харчові ланцюги, а надлишок добрив у водоймах спричиняє «цвітіння» води та замор риби." }
+                ],
+                factLabel: "Позитивний приклад",
+                fact: "Монреальський протокол (1987) заборонив озоноруйнівні фреони — сьогодні озоновий шар Землі поступово відновлюється!",
+                question: "Що спричиняє «цвітіння» водойм (евтрофікацію)?",
+                answer: "Потрапляння у воду надмірної кількості біогенних елементів (фосфатів та нітратів) із добрив та мийних засобів."
+            },
+            {
+                id: 18, mod: 4,
+                title: "Охорона біорізноманіття: Червона книга та заповідники",
+                subtitle: "Як ми зберігаємо генетичний фонд планети",
+                icon: "fa-tree",
+                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=80",
+                summary: "Біорізноманіття — це варіативність життя на трьох рівнях: генетичному, видовому та екосистемному.",
+                points: [
+                    { label: "Червона книга України", text: "Офіційний документ із переліком рідкісних і зникаючих видів тварин та рослин (з категоріями: зникаючі, вразливі тощо)." },
+                    { label: "Заповідники vs Нацпарки", text: "У природному заповіднику заборонена будь-яка господарська діяльність і туризм, а в національних парках дозволені екостежки й відпочинок." },
+                    { label: "Зелена книга України", text: "Унікальний документ, що охороняє не окремі види, а цілі рідкісні рослинні угруповання." }
+                ],
+                factLabel: "Біосферний заповідник",
+                fact: "«Асканія-Нова» в Україні — один із найстаріших степових біосферних заповідників світу, де збережено ділянку дикого степу.",
+                question: "У чому головна різниця між природним заповідником і національним природним парком?",
+                answer: "Заповідник має найсуворіший режим охорони без масового туризму, а національний парк поєднує охорону природи з рекреацією та екоосвітою."
+            },
+            {
+                id: 19, mod: 4,
+                title: "Концепція сталого розвитку. Відновлювана енергетика",
+                subtitle: "Економічний прогрес без руйнування майбутнього",
+                icon: "fa-solar-panel",
+                image: "https://images.unsplash.com/photo-1466611653911-95081537e5b5?auto=format&fit=crop&w=900&q=80",
+                summary: "Сталий розвиток — це розвиток, який задовольняє потреби сучасного покоління, не позбавляючи майбутні покоління можливості задовольняти свої.",
+                points: [
+                    { label: "Три стовпи балансу", text: "Гармонія між економічним зростанням, соціальною справедливістю та охороною довкілля." },
+                    { label: "Відновлювана енергетика", text: "Сонячні, вітрові, гідро- та геотермальні електростанції зменшують вуглецевий слід людства." },
+                    { label: "Циркулярна економіка", text: "Принцип 3R: Reduce (зменшуй споживання), Reuse (використовуй повторно), Recycle (переробляй)." }
+                ],
+                factLabel: "ООН 2030",
+                fact: "У світі затверджено 17 Цілей сталого розвитку — від чистої води й доступної енергії до боротьби зі зміною клімату.",
+                question: "Що означає принцип 3R у щоденній екосвідомості?",
+                answer: "Reduce (скорочувати відходи), Reuse (використовувати повторно), Recycle (переробляти)."
+            },
+            {
+                id: 20, mod: 4,
+                title: "Сучасна біотехнологія: ГМО, CRISPR/Cas9, стовбурові клітини",
+                subtitle: "Технології майбутнього, що вже змінюють медицину та агросектор",
+                icon: "fa-dna",
+                image: "https://images.unsplash.com/photo-1530026405186-ed1f139313f8?auto=format&fit=crop&w=900&q=80",
+                summary: "Біотехнологія використовує живі організми та їхні молекулярні системи для створення ліків, стійких культур і нових матеріалів.",
+                points: [
+                    { label: "ГМО (генна інженерія)", text: "Перенесення генів дозволяє створювати бактерії, що синтезують людський інсулін, та рослини, стійкі до шкідників." },
+                    { label: "CRISPR/Cas9", text: "Точні «молекулярні ножиці» для редагування ДНК, які вже застосовують у лікуванні спадкових захворювань." },
+                    { label: "Стовбурові клітини", text: "Неспеціалізовані клітини, здатні перетворюватися на будь-які тканини — основа регенеративної медицини." }
+                ],
+                factLabel: "Нобелівська премія",
+                fact: "У 2020 році Еммануель Шарпантьє та Дженніфер Дудна отримали Нобелівську премію з хімії за відкриття методу редагування геному CRISPR/Cas9.",
+                question: "Який медичний прорив став можливим завдяки бактеріям із вбудованим людським геном?",
+                answer: "Масове, безпечне й дешеве виробництво людського інсуліну для людей із цукровим діабетом."
+            }
+        ];
 
-  <footer><a class="brand" href="#home">LB<span>_</span></a><span>© 2026 LEONTIY BONDARCHUK</span><a href="#home">BACK TO TOP ↑</a></footer>
-  <script src="script.js"></script>
+        /* =====================================================================
+           Стан додатку та DOM-елементи
+           ===================================================================== */
+        let currentView = 'cover'; // 'cover' | 'topic' | 'quiz'
+        let currentTopicIndex = 0; // 0..19
+        let activeModuleFilter = 'all';
+
+        const contentStage = document.getElementById('contentStage');
+        const mainViewport = document.getElementById('mainViewport');
+        const headerCounter = document.getElementById('headerCounter');
+        const progressBar = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        // TOC Drawer elements
+        const tocDrawer = document.getElementById('tocDrawer');
+        const tocOverlay = document.getElementById('tocOverlay');
+        const tocToggleBtn = document.getElementById('tocToggleBtn');
+        const tocCloseBtn = document.getElementById('tocCloseBtn');
+        const tocList = document.getElementById('tocList');
+        const tocSearch = document.getElementById('tocSearch');
+        const moduleFilters = document.getElementById('moduleFilters');
+
+        /* =====================================================================
+           РЕНДЕР ТИТУЛЬНОГО ЕКРАНА
+           ===================================================================== */
+        function renderCover() {
+            currentView = 'cover';
+            headerCounter.textContent = 'Головна';
+            progressBar.style.width = '0%';
+            prevBtn.disabled = true;
+            nextBtn.disabled = false;
+            mainViewport.scrollTop = 0;
+
+            contentStage.innerHTML = `
+                <section class="slide-view text-center py-6 sm:py-10">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neon-teal/10 border border-neon-teal/35 text-neon-teal text-xs sm:text-sm font-semibold tracking-widest uppercase mb-6">
+                        <i class="fa-solid fa-dna"></i>
+                        <span>Освітній веб-портал · 4 модулі · 20 тем</span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-tight mb-5">
+                        Біологія і екологія <span class="bio-gradient-text block sm:inline">11 клас</span>
+                    </h1>
+
+                    <p class="text-sm sm:text-lg text-emerald-100/80 max-w-2xl mx-auto leading-relaxed mb-8 font-light">
+                        Масштабна інтерактивна презентація за шкільною програмою України: від молекулярних адаптацій та імунітету до біосфери, сталого розвитку й технології CRISPR/Cas9.
+                    </p>
+
+                    <!-- Сітка 4 модулів -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 max-w-5xl mx-auto mb-9 text-left">
+                        ${Object.entries(modules).map(([id, m]) => `
+                            <button onclick="openModuleFirstTopic(${id})" class="glass rounded-2xl p-4 hover:border-neon-teal/60 hover:-translate-y-1 transition-all duration-300 cursor-pointer group">
+                                <div class="w-10 h-10 rounded-xl bg-neon-teal/15 border border-neon-teal/30 flex items-center justify-center text-neon-teal mb-3 group-hover:scale-110 transition">
+                                    <i class="fa-solid ${m.icon}"></i>
+                                </div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-neon-mint mb-1">Модуль ${id}</p>
+                                <h3 class="font-display font-bold text-sm text-white leading-snug">${m.short}</h3>
+                                <p class="text-xs text-emerald-300/60 mt-1">5 тем →</p>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Картка автора -->
+                    <div class="glass inline-block rounded-2xl px-6 py-4 mb-8 border border-neon-teal/30">
+                        <p class="text-[11px] uppercase tracking-widest text-neon-mint font-semibold mb-1">Автор проєкту</p>
+                        <p class="text-base sm:text-lg font-bold text-white">Підготував Бондарчук Леонтій Володимирович</p>
+                        <p class="text-xs sm:text-sm text-emerald-200/80">учень 11-Б класу Дубенського ліцею №7</p>
+                    </div>
+
+                    <!-- Кнопки дій -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                        <button onclick="goToTopic(0)" class="btn-bio rounded-full px-8 py-3.5 text-sm sm:text-base font-bold flex items-center gap-3 cursor-pointer">
+                            <span>Почати з Теми 1</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="startQuiz()" class="glass-soft hover:border-neon-lime/60 text-neon-lime rounded-full px-7 py-3.5 text-sm sm:text-base font-semibold flex items-center gap-2.5 transition cursor-pointer">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Перевірка знань (Квіз)</span>
+                        </button>
+                    </div>
+                </section>
+            `;
+            updateTOCHighlight();
+        }
+
+        function openModuleFirstTopic(modId) {
+            const idx = topics.findIndex(t => t.mod === Number(modId));
+            if (idx !== -1) goToTopic(idx);
+        }
+
+        /* =====================================================================
+           РЕНДЕР СЛАЙДУ ТЕМИ (1..20)
+           ===================================================================== */
+        function goToTopic(index) {
+            if (index < 0 || index >= topics.length) return;
+            currentView = 'topic';
+            currentTopicIndex = index;
+            const t = topics[index];
+            const mod = modules[t.mod];
+
+            headerCounter.textContent = `Тема ${String(t.id).padStart(2, '0')} / 20`;
+            progressBar.style.width = `${((index + 1) / topics.length) * 100}%`;
+            prevBtn.disabled = false;
+            nextBtn.disabled = false;
+            mainViewport.scrollTop = 0;
+
+            contentStage.innerHTML = `
+                <article class="slide-view w-full">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+                        <!-- Ліва колонка: Ілюстрація + Міні-факт -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="glass rounded-3xl overflow-hidden relative group border border-neon-teal/25 shadow-2xl float-slow">
+                                <div class="aspect-[16/10] lg:aspect-[4/3] relative bg-gradient-to-br from-bio-800 via-bio-900 to-emerald-950 flex items-center justify-center overflow-hidden">
+                                    <img src="${t.image}"
+                                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                                         alt="${t.title}"
+                                         class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-700">
+                                    <!-- Резервне градієнтне оформлення з іконкою -->
+                                    <div class="hidden absolute inset-0 bg-gradient-to-br from-teal-900/80 via-bio-900 to-lime-950/70 flex flex-col items-center justify-center text-neon-teal/80 p-6">
+                                        <i class="fa-solid ${t.icon} text-6xl mb-3"></i>
+                                        <span class="text-xs uppercase tracking-widest text-emerald-200/70">${mod.short}</span>
+                                    </div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-bio-950 via-bio-950/20 to-transparent"></div>
+                                    <div class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-bio-950/80 backdrop-blur-md border border-neon-teal/35 text-[11px] font-bold text-neon-teal tracking-wider">
+                                        ТЕМА ${String(t.id).padStart(2, '0')}
+                                    </div>
+                                    <div class="absolute bottom-3.5 left-4 right-4 flex items-center justify-between">
+                                        <span class="text-xs font-medium text-emerald-200/90 flex items-center gap-1.5">
+                                            <i class="fa-solid ${mod.icon} text-neon-mint"></i>
+                                            ${mod.short}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Блок Цікавий факт / Ключова схема -->
+                            <div class="glass rounded-2xl p-4 sm:p-5 border-l-4 border-l-neon-lime">
+                                <div class="flex items-center gap-2 text-neon-lime text-xs font-bold uppercase tracking-wider mb-1.5">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                    <span>${t.factLabel}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">${t.fact}</p>
+                            </div>
+                        </div>
+
+                        <!-- Права колонка: Пояснення + Ключові тези + Самоперевірка -->
+                        <div class="lg:col-span-7 space-y-5">
+                            <div>
+                                <div class="inline-flex items-center gap-2 text-neon-mint text-xs font-semibold uppercase tracking-widest mb-2">
+                                    <span>${mod.title}</span>
+                                </div>
+                                <h2 class="font-display text-2xl sm:text-4xl font-bold text-white leading-tight mb-2">
+                                    ${t.title}
+                                </h2>
+                                <p class="text-sm sm:text-base text-neon-teal/90 font-medium">${t.subtitle}</p>
+                            </div>
+
+                            <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed">
+                                ${t.summary}
+                            </p>
+
+                            <!-- Ключові поняття -->
+                            <div class="space-y-3">
+                                ${t.points.map(p => `
+                                    <div class="glass-soft rounded-2xl p-3.5 sm:p-4 flex items-start gap-3.5 hover:border-neon-teal/40 transition">
+                                        <div class="w-8 h-8 rounded-lg bg-neon-teal/15 border border-neon-teal/30 flex items-center justify-center shrink-0 text-neon-teal mt-0.5">
+                                            <i class="fa-solid fa-check text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-semibold text-white text-sm mb-0.5">${p.label}</h3>
+                                            <p class="text-xs sm:text-sm text-emerald-200/80 leading-relaxed">${p.text}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <!-- Міні-питання для самоперевірки -->
+                            <div class="glass rounded-2xl p-4 sm:p-5 border border-neon-cyan/30">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <span class="text-[11px] uppercase tracking-widest text-neon-cyan font-bold flex items-center gap-1.5 mb-1">
+                                            <i class="fa-solid fa-brain"></i>
+                                            Самоперевірка
+                                        </span>
+                                        <p class="text-sm font-semibold text-white">${t.question}</p>
+                                    </div>
+                                    <button onclick="toggleAnswer(this)"
+                                        class="shrink-0 px-3.5 py-1.5 rounded-full bg-neon-cyan/15 hover:bg-neon-cyan/25 border border-neon-cyan/40 text-neon-cyan text-xs font-semibold transition cursor-pointer">
+                                        Відповідь
+                                    </button>
+                                </div>
+                                <div class="answer-box text-xs sm:text-sm text-emerald-100/90 border-t border-white/10 pt-3 leading-relaxed">
+                                    <strong class="text-neon-mint">Правильна відповідь:</strong> ${t.answer}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </article>
+            `;
+            updateTOCHighlight();
+        }
+
+        function toggleAnswer(btn) {
+            const box = btn.closest('.glass').querySelector('.answer-box');
+            const isOpen = box.classList.toggle('revealed');
+            btn.textContent = isOpen ? 'Сховати' : 'Відповідь';
+        }
+
+        function goToView(view) {
+            if (view === 'cover') renderCover();
+        }
+
+        function nextTopic() {
+            if (currentView === 'cover') {
+                goToTopic(0);
+            } else if (currentView === 'topic') {
+                if (currentTopicIndex < topics.length - 1) {
+                    goToTopic(currentTopicIndex + 1);
+                } else {
+                    startQuiz();
+                }
+            }
+        }
+
+        function prevTopic() {
+            if (currentView === 'topic') {
+                if (currentTopicIndex > 0) {
+                    goToTopic(currentTopicIndex - 1);
+                } else {
+                    renderCover();
+                }
+            } else if (currentView === 'quiz') {
+                goToTopic(topics.length - 1);
+            }
+        }
+
+        /* =====================================================================
+           ІНТЕРАКТИВНИЙ КВІЗ (10 ВИПАДКОВИХ ПИТАНЬ)
+           ===================================================================== */
+        const quizBank = [
+            { q: "Яка стадія адаптаційного синдрому Г. Сельє настає при тривалому хронічному стресі?", options: ["Стадія тривоги", "Стадія виснаження", "Стадія компенсації", "Стадія ейфорії"], a: 1 },
+            { q: "Які клітини імунної системи безпосередньо виробляють антитіла?", options: ["Т-кілери", "Еритроцити", "В-лімфоцити", "Тромбоцити"], a: 2 },
+            { q: "Скільки приблизно енергії переходить із одного трофічного рівня на наступний (правило Ліндемана)?", options: ["1%", "10%", "50%", "90%"], a: 1 },
+            { q: "Який науковець розробив вчення про біосферу та ноосферу?", options: ["Чарльз Дарвін", "Володимир Вернадський", "Юстус Лібіх", "Ганс Сельє"], a: 1 },
+            { q: "Як називається закон, згідно з яким виживання обмежує чинник, що перебуває в мінімумі?", options: ["Закон Гаузе", "Закон Бергмана", "Закон Лібіха", "Закон Менделя"], a: 2 },
+            { q: "Які «молекулярні ножиці» дозволяють точно редагувати послідовність ДНК?", options: ["CRISPR/Cas9", "HSP-білки", "Інсулін", "Фреони"], a: 0 },
+            { q: "Яка речовина, утворена в печінці з етанолу, є головною причиною токсичного отруєння?", options: ["Ацетальдегід", "Глюкоза", "Гістамін", "Адреналін"], a: 0 },
+            { q: "Який біогеохімічний цикл НЕ має газоподібної фази в атмосфері?", options: ["Вуглецю", "Азоту", "Кисню", "Фосфору"], a: 3 },
+            { q: "Які організми зазвичай є «піонерами» під час первинної сукцесії на скелях?", options: ["Хвойні дерева", "Лишайники", "Комахи", "Хижаки"], a: 1 },
+            { q: "Що означає літера R у принципі сталого розвитку 3R (Reduce, Reuse, Recycle)?", options: ["Використовувати одноразове", "Збільшувати викиди", "Скорочувати, повторно використовувати, переробляти", "Будувати нові заводи"], a: 2 },
+            { q: "Як називаються види, здатні жити в дуже широкому діапазоні умов середовища?", options: ["Стенобіонти", "Еврибіонти", "Редуценти", "Паразити"], a: 1 },
+            { q: "Яка головна причина руйнування озонового шару в XX столітті?", options: ["Викиди фреонів", "Фотосинтез", "Виверження гейзерів", "Сонячний вітер"], a: 0 },
+            { q: "Як називається імунна реакція організму на власні здорові тканини?", options: ["Алергія", "Автоімунне захворювання", "Фагоцитоз", "Адаптація"], a: 1 },
+            { q: "Хто з цих груп організмів розкладає відмерлі рештки до неорганічних речовин?", options: ["Продуценти", "Консументи І порядку", "Редуценти", "Хижаки"], a: 2 }
+        ];
+
+        let activeQuiz = [];
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function startQuiz() {
+            currentView = 'quiz';
+            // Перемішуємо та беремо 10 питань
+            activeQuiz = [...quizBank].sort(() => Math.random() - 0.5).slice(0, 10);
+            quizIndex = 0;
+            quizScore = 0;
+            headerCounter.textContent = 'Квіз · 1 / 10';
+            progressBar.style.width = '100%';
+            prevBtn.disabled = false;
+            nextBtn.disabled = true;
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const item = activeQuiz[quizIndex];
+            headerCounter.textContent = `Квіз · ${quizIndex + 1} / ${activeQuiz.length}`;
+            mainViewport.scrollTop = 0;
+
+            contentStage.innerHTML = `
+                <section class="slide-view max-w-2xl mx-auto">
+                    <div class="glass rounded-3xl p-6 sm:p-8 border border-neon-lime/30">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="px-3 py-1 rounded-full bg-neon-lime/15 border border-neon-lime/35 text-neon-lime text-xs font-bold uppercase tracking-wider">
+                                <i class="fa-solid fa-bolt mr-1"></i> Питання ${quizIndex + 1} з ${activeQuiz.length}
+                            </span>
+                            <span class="text-xs font-semibold text-emerald-300/80">Бали: <strong class="text-white">${quizScore}</strong></span>
+                        </div>
+
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-white leading-snug mb-6">
+                            ${item.q}
+                        </h2>
+
+                        <div class="space-y-3" id="quizOptions">
+                            ${item.options.map((opt, idx) => `
+                                <button onclick="selectQuizOption(${idx}, this)"
+                                    class="w-full text-left glass-soft hover:border-neon-teal/60 rounded-2xl px-4 py-3.5 text-sm sm:text-base text-emerald-100 transition flex items-center gap-3 cursor-pointer">
+                                    <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-xs font-bold shrink-0">${String.fromCharCode(65 + idx)}</span>
+                                    <span>${opt}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div id="quizFooter" class="mt-6 flex justify-end hidden">
+                            <button onclick="nextQuizStep()" class="btn-bio rounded-full px-6 py-2.5 text-sm font-bold flex items-center gap-2 cursor-pointer">
+                                <span>${quizIndex < activeQuiz.length - 1 ? 'Наступне питання' : 'Показати результат'}</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        function selectQuizOption(idx, btn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const correct = activeQuiz[quizIndex].a;
+            const buttons = document.querySelectorAll('#quizOptions button');
+
+            buttons.forEach((b, i) => {
+                b.disabled = true;
+                b.classList.remove('cursor-pointer', 'hover:border-neon-teal/60');
+                if (i === correct) {
+                    b.classList.add('!bg-emerald-500/25', '!border-emerald-400', '!text-white');
+                } else if (i === idx && idx !== correct) {
+                    b.classList.add('!bg-red-500/20', '!border-red-400/70', '!text-red-200');
+                } else {
+                    b.classList.add('opacity-50');
+                }
+            });
+
+            if (idx === correct) quizScore++;
+            document.getElementById('quizFooter').classList.remove('hidden');
+        }
+
+        function nextQuizStep() {
+            if (quizIndex < activeQuiz.length - 1) {
+                quizIndex++;
+                renderQuizQuestion();
+            } else {
+                renderQuizResult();
+            }
+        }
+
+        function renderQuizResult() {
+            const percent = Math.round((quizScore / activeQuiz.length) * 100);
+            let verdict = "Відмінний результат! Ти чудово орієнтуєшся в програмі 11 класу.";
+            if (percent < 50) verdict = "Гарна спроба! Переглянь слайди ще раз і спробуй покращити результат.";
+            else if (percent < 80) verdict = "Добре знання матеріалу! Ще трохи повторення — і буде максимум.";
+
+            contentStage.innerHTML = `
+                <section class="slide-view max-w-xl mx-auto text-center">
+                    <div class="glass rounded-3xl p-8 border border-neon-teal/35">
+                        <div class="w-16 h-16 rounded-2xl bg-neon-lime/15 border border-neon-lime/40 text-neon-lime flex items-center justify-center text-3xl mx-auto mb-5">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h2 class="font-display text-3xl font-bold text-white mb-2">Результат тестування</h2>
+                        <div class="font-display text-5xl sm:text-6xl font-extrabold bio-gradient-text my-4">
+                            ${quizScore} / ${activeQuiz.length}
+                        </div>
+                        <p class="text-sm sm:text-base text-emerald-100/85 mb-7">${verdict}</p>
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="startQuiz()" class="btn-bio rounded-full px-6 py-3 text-sm font-bold flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Пройти ще раз</span>
+                            </button>
+                            <button onclick="renderCover()" class="glass-soft rounded-full px-6 py-3 text-sm font-semibold text-white hover:border-neon-teal/60 transition cursor-pointer">
+                                На головну
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        /* =====================================================================
+           МЕНЮ ЗМІСТУ (ФІЛЬТРАЦІЯ + ПОШУК)
+           ===================================================================== */
+        function renderTOC() {
+            const query = tocSearch.value.trim().toLowerCase();
+            tocList.innerHTML = '';
+
+            const filtered = topics.filter(t => {
+                const matchMod = activeModuleFilter === 'all' || String(t.mod) === activeModuleFilter;
+                const matchQuery = !query || t.title.toLowerCase().includes(query) || t.subtitle.toLowerCase().includes(query);
+                return matchMod && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                tocList.innerHTML = `<p class="text-center text-xs text-emerald-300/60 py-8">Нічого не знайдено</p>`;
+                return;
+            }
+
+            filtered.forEach(t => {
+                const idx = topics.indexOf(t);
+                const btn = document.createElement('button');
+                btn.dataset.topicIdx = idx;
+                btn.className = 'toc-item w-full text-left px-3.5 py-2.5 rounded-xl flex items-start gap-3 border border-transparent hover:bg-white/5 hover:border-neon-teal/25 transition cursor-pointer';
+                btn.innerHTML = `
+                    <span class="text-xs font-bold text-neon-teal/90 mt-0.5 w-6 shrink-0">${String(t.id).padStart(2, '0')}</span>
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-white truncate">${t.title}</p>
+                        <p class="text-[11px] text-emerald-300/60 truncate">${modules[t.mod].short}</p>
+                    </div>
+                `;
+                btn.addEventListener('click', () => {
+                    goToTopic(idx);
+                    closeTOC();
+                });
+                tocList.appendChild(btn);
+            });
+            updateTOCHighlight();
+        }
+
+        function updateTOCHighlight() {
+            document.querySelectorAll('.toc-item').forEach(btn => {
+                const isActive = currentView === 'topic' && Number(btn.dataset.topicIdx) === currentTopicIndex;
+                btn.classList.toggle('bg-neon-teal/15', isActive);
+                btn.classList.toggle('border-neon-teal/40', isActive);
+            });
+        }
+
+        moduleFilters.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-mod]');
+            if (!btn) return;
+            activeModuleFilter = btn.dataset.mod;
+            moduleFilters.querySelectorAll('button').forEach(b => {
+                const active = b.dataset.mod === activeModuleFilter;
+                b.className = active
+                    ? 'mod-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-neon-teal text-bio-950 transition cursor-pointer'
+                    : 'mod-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-emerald-200 hover:bg-white/10 transition cursor-pointer';
+            });
+            renderTOC();
+        });
+
+        tocSearch.addEventListener('input', renderTOC);
+
+        function openTOC() {
+            tocOverlay.classList.remove('hidden');
+            setTimeout(() => tocOverlay.classList.remove('opacity-0'), 10);
+            tocDrawer.classList.add('open');
+        }
+        function closeTOC() {
+            tocDrawer.classList.remove('open');
+            tocOverlay.classList.add('opacity-0');
+            setTimeout(() => tocOverlay.classList.add('hidden'), 300);
+        }
+
+        tocToggleBtn.addEventListener('click', openTOC);
+        tocCloseBtn.addEventListener('click', closeTOC);
+        tocOverlay.addEventListener('click', closeTOC);
+
+        /* =====================================================================
+           КЛАВІАТУРА, СВАЙПИ, FULLSCREEN
+           ===================================================================== */
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement === tocSearch) return;
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentView !== 'quiz') { e.preventDefault(); nextTopic(); }
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault(); prevTopic();
+            } else if (e.key === 'Escape') {
+                closeTOC();
+            } else if (e.key.toLowerCase() === 'f') {
+                toggleFullscreen();
+            }
+        });
+
+        let touchX = 0;
+        document.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            const diff = touchX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 70 && !tocDrawer.classList.contains('open') && currentView !== 'quiz') {
+                if (diff > 0) nextTopic();
+                else prevTopic();
+            }
+        }, { passive: true });
+
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const fullscreenIcon = document.getElementById('fullscreenIcon');
+        function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+                else document.exitFullscreen();
+            } catch (err) {
+                console.warn('Fullscreen unavailable');
+            }
+        }
+        document.addEventListener('fullscreenchange', () => {
+            fullscreenIcon.className = document.fullscreenElement ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+        });
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+        /* =====================================================================
+           ФОНОВА АНІМАЦІЯ: МОЛЕКУЛЯРНІ ЗВ'ЯЗКИ НА CANVAS
+           ===================================================================== */
+        const canvas = document.getElementById('bioCanvas');
+        const ctx = canvas.getContext('2d');
+        let nodes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createNodes() {
+            nodes = [];
+            const count = Math.min(Math.floor(window.innerWidth / 34), 46);
+            for (let i = 0; i < count; i++) {
+                nodes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: (Math.random() - 0.5) * 0.35,
+                    r: Math.random() * 2 + 1.2
+                });
+            }
+        }
+
+        function animateBio() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < nodes.length; i++) {
+                const a = nodes[i];
+                a.x += a.vx;
+                a.y += a.vy;
+                if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+                if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(45, 212, 191, 0.55)';
+                ctx.fill();
+
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const b = nodes[j];
+                    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+                    if (dist < 135) {
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.strokeStyle = `rgba(52, 211, 153, ${0.18 * (1 - dist / 135)})`;
+                        ctx.lineWidth = 0.9;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateBio);
+        }
+
+        window.addEventListener('resize', () => { resizeCanvas(); createNodes(); });
+
+        window.onload = function () {
+            renderTOC();
+            renderCover();
+            resizeCanvas();
+            createNodes();
+            animateBio();
+        };
+    </script>
 </body>
 </html>
